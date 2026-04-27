@@ -1,0 +1,12 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt_br">
+    <head>
+        {% include "model-header.html" %}
+        <link rel="stylesheet" href="{% static 'assets/css/loginRegister.css' %}">
+        <title>i9tmg{% block title %}{% endblock %}</title>
+    </head>
+    <body class="{% block body_class %}{% endblock %}">
+        {% block content %}{% endblock %}
+    </body>
+</html>

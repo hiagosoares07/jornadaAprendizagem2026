@@ -1,0 +1,5 @@
+.loginRegister {
+  min-height: 100vh;
+  background: linear-gradient(45deg, #091e26 0%, #0c3340 40%, #165560 70%, #1a6e75 100%);
+  color: white;
+}
