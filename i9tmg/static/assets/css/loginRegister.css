@@ -1,5 +1,31 @@
 .loginRegister {
   min-height: 100vh;
-  background: linear-gradient(45deg, #091e26 0%, #0c3340 40%, #165560 70%, #1a6e75 100%);
+  background: radial-gradient(ellipse at 60% 40%, #1a5a6e 0%, #0d3a4a 40%, #082430 100%);
   color: white;
+  overflow: hidden;
+}
+
+.login-enter.animate__fadeInUp {
+  animation-name: loginFadeInUp;
+}
+
+@keyframes loginFadeInUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.password-toggle__icon--hide,
+.password-toggle.is-visible .password-toggle__icon--show {
+  display: none;
+}
+
+.password-toggle.is-visible .password-toggle__icon--hide {
+  display: block;
 }
