@@ -6,7 +6,9 @@
         <title>i9tmg{% block title %}{% endblock %}</title>
     </head>
     <body class="{% block body_class %}{% endblock %}">
+        {% include "components/message.html" %}
         {% block content %}{% endblock %}
+        <script src="{% static 'assets/js/messageToast.js' %}"></script>
         <script src="{% static 'assets/js/passwordToggle.js' %}"></script>
         {% block scripts %}{% endblock %}
     </body>

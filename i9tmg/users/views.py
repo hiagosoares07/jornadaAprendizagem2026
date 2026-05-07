@@ -8,6 +8,7 @@ from django.contrib.auth.models import User
 
 def register_user(request):
     if request.method == "POST":
+        first_name = request.POST.get("first_name")
         username = request.POST.get("username")
         email = request.POST.get("email")
         password = request.POST.get("password")
@@ -16,11 +17,20 @@ def register_user(request):
         if password != confirm_password:
             messages.error(request, "As senhas não coincidem.")
         
+        # Adicionar requisitos de senha
+        # Comprimento >= 8
+        # Pelo menos uma letra Maiúscula
+        # Pelo menos um símbolo especial
+        # Pelo menos um número
+
+        elif User.objects.filter(email=email).exists():
+            messages.error(request, "O e-mail já está em uso.")
+        
         elif User.objects.filter(username=username).exists():
             messages.error(request, "O nome de usuário já está em uso.")
         
         else:
-            User.objects.create_user(username=username, email=email, password=password)
+            User.objects.create_user(username=username, first_name=first_name, email=email, password=password)
             messages.success(request, "Usuário registrado com sucesso.")
             return redirect("login_user")
     
