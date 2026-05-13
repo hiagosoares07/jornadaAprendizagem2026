@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% load static %}
+
+
+{% block title %} - Home{% endblock %}
+
+{% comment %} {% block body_class %}loginRegister{% endblock %} {% endcomment %}
+
+{% block content %}
+<div
+class="
+bg-[#003d58]
+p-4
+shadow-2xl
+flex
+justify-between
+items-center
+
+"
+>
+    <img src="{% static 'assets/img/logo/i9branco.png' %}" alt="Logo I9tmg" class="h-16">
+    <h1
+    class="
+    text-white
+    text-2xl
+    font-bold
+    "
+    >
+        Document Manager
+    </h1>
+    <a
+    href="{% url 'login_user' %}"
+    class="
+    transition
+    bg-white
+    hover:bg-gray-400
+    text-[#003d58]
+    text-2xl
+    font-bold
+    px-4
+    py-2
+    rounded-xl
+    "
+    >
+        Entrar
+    </a>
+</div>
+
+{% comment %} Texto introdutorio sobre o gerenciador de documentos como descrito no readme {% endcomment %}
+<div class="container mx-auto mt-12 p-8 bg-white rounded-2xl shadow-xl max-w-4xl">
+    <h1 class="text-4xl font-bold text-[#003d58] mb-6">Gerenciador de Documentos</h1>
+    
+    <p class="text-gray-700 text-lg leading-relaxed mb-6">
+        O <strong>i9tmg Document Manager</strong> é uma solução robusta e intuitiva desenvolvida para centralizar, organizar e proteger o fluxo de documentos da sua organização. Nossa plataforma permite que equipes colaborem de forma eficiente, garantindo que a informação certa esteja sempre ao alcance de quem precisa.
+    </p>
+
+    <div class="grid md:grid-cols-2 gap-6 mt-8">
+        <div class="p-4 border-l-4 border-orange-500 bg-orange-50">
+            <h3 class="font-bold text-[#003d58] text-xl mb-2">Organização Inteligente</h3>
+            <p class="text-gray-600">Categorize e armazene seus arquivos com facilidade, utilizando um sistema de busca ágil e filtros personalizados.</p>
+        </div>
+        <div class="p-4 border-l-4 border-blue-500 bg-blue-50">
+            <h3 class="font-bold text-[#003d58] text-xl mb-2">Segurança de Dados</h3>
+            <p class="text-gray-600">Controle de acesso rigoroso e criptografia para garantir que seus documentos confidenciais permaneçam protegidos.</p>
+        </div>
+    </div>
+
+    <div class="mt-10 text-center">
+        <p class="text-gray-500 italic">
+            Simplifique sua gestão documental e foque no que realmente importa: o crescimento do seu negócio.
+        </p>
+    </div>
+</div>
+
+{% endblock %}
