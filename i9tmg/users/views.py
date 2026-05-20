@@ -51,7 +51,7 @@ def login_user(request):
         if user is not None:
             login(request, user)
             messages.success(request, "Login realizado com sucesso.")
-            return redirect("teste_page")
+            return redirect("mobilizacao:dashboard")
         
         else:
             messages.error(request, "Nome de usuário ou senha incorretos.")
@@ -106,7 +106,7 @@ def login_register_user(request):
             if user is not None:
                 login(request, user)
                 messages.success(request, "Login realizado com sucesso.")
-                return redirect("teste_page")
+                return redirect("mobilizacao:dashboard")
 
             messages.error(request, "Nome de usuario ou senha incorretos.")
 
