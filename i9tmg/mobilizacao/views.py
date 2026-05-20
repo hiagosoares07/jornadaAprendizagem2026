@@ -5,6 +5,7 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.contrib.auth.decorators import login_required
 
 from .export_utils import build_pdf, build_xlsx
 from .models import AuditEntry, Trip
@@ -20,6 +21,7 @@ from .services import (
 )
 
 
+@login_required(login_url='login_user')
 def dashboard(request):
     active_tab = request.GET.get("tab", "mobilizacao")
     query = request.GET.get("q", "")
