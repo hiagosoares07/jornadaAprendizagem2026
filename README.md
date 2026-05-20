@@ -6,7 +6,7 @@
 
 # JornadaAprendizagem2026
 
-Plataforma de controle de documentos desenvolvida com Django para a [i9TMG](https://i9tmg.com.br).
+Plataforma desenvolvida com Django para a [i9TMG](https://i9tmg.com.br).
 
 ## Instalação
 

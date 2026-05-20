@@ -1,0 +1,246 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %} - Mobilizacao{% endblock %}
+{% block body_class %}min-h-screen bg-[color:var(--background)] text-[color:var(--foreground)]{% endblock %}
+
+{% block content %}
+<style>
+    :root {
+        --background: oklch(0.985 0.005 240);
+        --foreground: oklch(0.22 0.03 252);
+        --card: #fff;
+        --card-foreground: oklch(0.22 0.03 252);
+        --primary: oklch(0.42 0.16 255);
+        --primary-foreground: #fff;
+        --accent: oklch(0.72 0.18 50);
+        --accent-foreground: #fff;
+        --success: oklch(0.62 0.16 150);
+        --destructive: oklch(0.60 0.22 25);
+        --destructive-foreground: #fff;
+        --secondary: oklch(0.95 0.02 250);
+        --secondary-foreground: oklch(0.28 0.04 252);
+        --muted-foreground: oklch(0.48 0.03 252);
+        --border: oklch(0.91 0.015 250);
+        --radius: 0.75rem;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.is-active { display: block; }
+    .wizard-step { display: none; }
+    .wizard-step.is-active { display: block; }
+    dialog::backdrop { background: rgb(15 23 42 / 0.46); backdrop-filter: blur(4px); }
+</style>
+
+<header class="sticky top-0 z-40 border-b border-[color:var(--border)] bg-[color:var(--card)]/80 backdrop-blur">
+    <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <a href="{% url 'mobilizacao:dashboard' %}" class="flex items-center gap-3">
+            <img src="{% static 'assets/img/logo/i9azul.png' %}" alt="i9 Mobilizacao" class="h-10 w-auto">
+            <div>
+                <p class="text-sm font-semibold text-[color:var(--primary)]">i9 Mobilizacao</p>
+                <p class="hidden text-xs text-[color:var(--muted-foreground)] sm:block">Gestao de viagens de carga</p>
+            </div>
+        </a>
+
+        <nav class="hidden rounded-lg bg-[color:var(--secondary)] p-1 md:flex" aria-label="Modulos">
+            <button class="tab-button rounded-md px-4 py-2 text-sm font-medium transition" data-tab="mobilizacao">Mobilizacao</button>
+            <button class="tab-button rounded-md px-4 py-2 text-sm font-medium transition" data-tab="exportacao">Exportacao</button>
+            <button class="tab-button rounded-md px-4 py-2 text-sm font-medium transition" data-tab="auditoria">Auditoria</button>
+        </nav>
+
+        <div class="hidden items-center gap-2 md:flex">
+            {% if request.user.is_authenticated %}
+                <span class="text-sm text-[color:var(--muted-foreground)]">{{ request.user.first_name|default:request.user.username }}</span>
+                <a href="{% url 'logout_user' %}" class="rounded-md px-3 py-2 text-sm font-medium text-[color:var(--muted-foreground)] hover:bg-[color:var(--secondary)]">Sair</a>
+            {% else %}
+                <a href="{% url 'login_register_user' %}" class="rounded-md px-3 py-2 text-sm font-medium text-[color:var(--primary)] hover:bg-[color:var(--secondary)]">Entrar</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <nav class="grid grid-cols-3 border-t border-[color:var(--border)] md:hidden" aria-label="Modulos mobile">
+        <button class="tab-button px-3 py-3 text-sm font-medium" data-tab="mobilizacao">Mobilizacao</button>
+        <button class="tab-button px-3 py-3 text-sm font-medium" data-tab="exportacao">Exportacao</button>
+        <button class="tab-button px-3 py-3 text-sm font-medium" data-tab="auditoria">Auditoria</button>
+    </nav>
+</header>
+
+<main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <section id="tab-mobilizacao" class="tab-panel space-y-5">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+                <h1 class="text-2xl font-bold tracking-normal text-[color:var(--foreground)]">Viagens</h1>
+                <p class="text-sm text-[color:var(--muted-foreground)]">Acompanhe cargas, rotas e checklist operacional.</p>
+            </div>
+            <button type="button" class="rounded-md bg-[color:var(--accent)] px-4 py-2 text-sm font-semibold text-[color:var(--accent-foreground)] shadow-md hover:opacity-90" data-open-dialog="trip-create-dialog">
+                Adicionar Viagem
+            </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+            <article class="rounded-lg border border-[color:var(--border)] bg-[color:var(--card)] p-4">
+                <p class="text-xs text-[color:var(--muted-foreground)]">Total</p>
+                <p class="text-2xl font-bold text-[color:var(--foreground)]">{{ stats.total }}</p>
+            </article>
+            <article class="rounded-lg border border-[color:var(--border)] bg-[color:var(--card)] p-4">
+                <p class="text-xs text-[color:var(--muted-foreground)]">Em andamento</p>
+                <p class="text-2xl font-bold text-[color:var(--primary)]">{{ stats.active }}</p>
+            </article>
+            <article class="rounded-lg border border-[color:var(--border)] bg-[color:var(--card)] p-4">
+                <p class="text-xs text-[color:var(--muted-foreground)]">Concluidas</p>
+                <p class="text-2xl font-bold text-[color:var(--success)]">{{ stats.done }}</p>
+            </article>
+        </div>
+
+        <form method="get" class="relative">
+            <input type="hidden" name="tab" value="mobilizacao">
+            <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[color:var(--muted-foreground)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input name="q" value="{{ query }}" placeholder="Buscar por titulo, motorista, origem ou destino" class="w-full rounded-md border border-[color:var(--border)] bg-white py-2 pl-9 pr-3 text-sm outline-none ring-[color:var(--primary)] focus:ring-2">
+        </form>
+
+        {% if trips %}
+            <div class="grid gap-4 md:grid-cols-2">
+                {% for trip in trips %}
+                    <article class="rounded-lg border border-[color:var(--border)] bg-[color:var(--card)] p-5 transition-shadow hover:shadow-lg">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h2 class="truncate text-lg font-semibold text-[color:var(--foreground)]">{{ trip.title }}</h2>
+                                    {% if trip.status == "concluida" %}
+                                        <span class="rounded-md bg-[color:var(--success)]/10 px-2 py-1 text-xs font-medium text-[color:var(--success)]">Concluida</span>
+                                    {% endif %}
+                                </div>
+                                <div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs text-[color:var(--muted-foreground)]">
+                                    <span>{{ trip.driver }}</span>
+                                    {% if trip.vehicle %}<span>{{ trip.vehicle }}</span>{% endif %}
+                                    <span>{{ trip.departure_date|date:"d/m/Y" }}</span>
+                                </div>
+                            </div>
+                            <div class="flex shrink-0 gap-1">
+                                <button type="button" class="rounded-md px-2 py-1 text-sm text-[color:var(--muted-foreground)] hover:bg-[color:var(--secondary)]" data-open-dialog="trip-edit-{{ trip.id }}">Editar</button>
+                                <button type="button" class="rounded-md px-2 py-1 text-sm text-[color:var(--destructive)] hover:bg-[color:var(--secondary)]" data-open-dialog="trip-delete-{{ trip.id }}">Excluir</button>
+                            </div>
+                        </div>
+
+                        <p class="mt-4 truncate text-sm text-[color:var(--secondary-foreground)]">
+                            <span class="font-medium text-[color:var(--accent)]">Rota:</span> {{ trip.origin }} -> {{ trip.destination }}
+                        </p>
+
+                        <div class="mt-4">
+                            <div class="mb-2 flex justify-between text-xs text-[color:var(--muted-foreground)]">
+                                <span>{{ trip.steps.count }} etapas</span>
+                                <span>{{ trip.progress_percent }}%</span>
+                            </div>
+                            <div class="h-2 overflow-hidden rounded-full bg-[color:var(--secondary)]">
+                                <div class="h-full rounded-full bg-[color:var(--primary)]" style="width: {{ trip.progress_percent }}%"></div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 space-y-1">
+                            {% for step in trip.steps.all %}
+                                <form method="post" action="{% url 'mobilizacao:step_toggle' trip.id step.id %}">
+                                    {% csrf_token %}
+                                    <button class="flex w-full items-center gap-3 rounded-md px-2 py-2 text-left text-sm transition hover:bg-[color:var(--secondary)]/60" type="submit">
+                                        <span class="flex h-5 w-5 items-center justify-center rounded border border-[color:var(--border)] {% if step.done %}bg-[color:var(--success)] text-white{% endif %}">{% if step.done %}✓{% endif %}</span>
+                                        <span class="min-w-0 {% if step.done %}text-[color:var(--muted-foreground)] line-through{% endif %}">{{ step.label }}</span>
+                                    </button>
+                                </form>
+                            {% endfor %}
+                        </div>
+
+                        {% if trip.notes %}
+                            <p class="mt-4 rounded-md bg-[color:var(--secondary)] p-3 text-sm text-[color:var(--secondary-foreground)]">{{ trip.notes }}</p>
+                        {% endif %}
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="rounded-lg border border-dashed border-[color:var(--border)] bg-[color:var(--card)] p-12 text-center">
+                <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-lg bg-[color:var(--secondary)] text-[color:var(--muted-foreground)]">+</div>
+                <p class="font-medium text-[color:var(--foreground)]">Nenhuma viagem encontrada</p>
+                <p class="mt-1 text-sm text-[color:var(--muted-foreground)]">Crie a primeira mobilizacao ou ajuste a busca atual.</p>
+            </div>
+        {% endif %}
+    </section>
+
+    <section id="tab-exportacao" class="tab-panel space-y-5">
+        <div>
+            <h1 class="text-2xl font-bold text-[color:var(--foreground)]">Exportacao</h1>
+            <p class="text-sm text-[color:var(--muted-foreground)]">Baixe relatórios operacionais em Excel ou PDF.</p>
+        </div>
+        <div class="grid gap-4 md:grid-cols-2">
+            <article class="rounded-lg border border-[color:var(--border)] bg-[color:var(--card)] p-6 transition-shadow hover:shadow-lg">
+                <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-[color:var(--success)]/10 text-[color:var(--success)]">XLSX</div>
+                <h2 class="mt-4 text-lg font-semibold">Planilha Excel</h2>
+                <p class="mt-1 text-sm text-[color:var(--muted-foreground)]">Inclui observacoes, progresso, status e contagem de etapas.</p>
+                <a href="{% url 'mobilizacao:export_excel' %}" class="mt-5 inline-flex rounded-md bg-[color:var(--secondary)] px-4 py-2 text-sm font-semibold text-[color:var(--secondary-foreground)] hover:opacity-90">Exportar Excel</a>
+            </article>
+            <article class="rounded-lg border border-[color:var(--border)] bg-[color:var(--card)] p-6 transition-shadow hover:shadow-lg">
+                <div class="flex h-12 w-12 items-center justify-center rounded-lg bg-[color:var(--accent)]/10 text-[color:var(--accent)]">PDF</div>
+                <h2 class="mt-4 text-lg font-semibold">Relatorio PDF</h2>
+                <p class="mt-1 text-sm text-[color:var(--muted-foreground)]">Tabela resumida para compartilhamento e auditoria.</p>
+                <a href="{% url 'mobilizacao:export_pdf' %}" class="mt-5 inline-flex rounded-md bg-[color:var(--accent)] px-4 py-2 text-sm font-semibold text-[color:var(--accent-foreground)] hover:opacity-90">Exportar PDF</a>
+            </article>
+        </div>
+    </section>
+
+    <section id="tab-auditoria" class="tab-panel space-y-5">
+        <div class="flex items-center justify-between gap-3">
+            <div>
+                <h1 class="text-2xl font-bold text-[color:var(--foreground)]">Auditoria</h1>
+                <p class="text-sm text-[color:var(--muted-foreground)]">Registro das 500 acoes mais recentes.</p>
+            </div>
+            <form method="post" action="{% url 'mobilizacao:audit_clear' %}">
+                {% csrf_token %}
+                <button class="rounded-md border border-[color:var(--border)] px-3 py-2 text-sm font-medium hover:bg-[color:var(--secondary)]">Limpar historico</button>
+            </form>
+        </div>
+        <div class="overflow-hidden rounded-lg border border-[color:var(--border)] bg-[color:var(--card)]">
+            {% for entry in audits %}
+                <article class="flex items-start gap-3 p-4 transition-colors hover:bg-[color:var(--secondary)]/40">
+                    <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-md text-sm font-bold
+                        {% if entry.action == 'create' %}bg-[color:var(--primary)]/10 text-[color:var(--primary)]{% elif entry.action == 'update' %}bg-[color:var(--accent)]/10 text-[color:var(--accent)]{% elif entry.action == 'delete' %}bg-[color:var(--destructive)]/10 text-[color:var(--destructive)]{% elif entry.action == 'step_toggle' %}bg-[color:var(--success)]/10 text-[color:var(--success)]{% else %}bg-[color:var(--secondary)] text-[color:var(--secondary-foreground)]{% endif %}">
+                        {% if entry.action == 'create' %}+{% elif entry.action == 'update' %}E{% elif entry.action == 'delete' %}D{% elif entry.action == 'step_toggle' %}✓{% else %}↓{% endif %}
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-sm font-medium text-[color:var(--foreground)]">{{ entry.details }}</p>
+                        <p class="mt-1 text-xs text-[color:var(--muted-foreground)]">{{ entry.timestamp|date:"d/m/Y H:i" }}{% if entry.trip_title %} · {{ entry.trip_title }}{% endif %}</p>
+                    </div>
+                </article>
+            {% empty %}
+                <div class="p-12 text-center">
+                    <p class="font-medium text-[color:var(--foreground)]">Sem registros de auditoria</p>
+                    <p class="mt-1 text-sm text-[color:var(--muted-foreground)]">As proximas acoes aparecerao aqui automaticamente.</p>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+</main>
+
+<dialog id="trip-create-dialog" class="w-[min(42rem,calc(100vw-2rem))] rounded-xl border border-[color:var(--border)] bg-[color:var(--card)] p-0 shadow-2xl">
+    {% include "mobilizacao/partials/trip_form.html" with mode="create" form_action="mobilizacao:trip_create" dialog_title="Adicionar viagem" steps=default_steps %}
+</dialog>
+
+{% for trip in trips %}
+    <dialog id="trip-edit-{{ trip.id }}" class="w-[min(42rem,calc(100vw-2rem))] rounded-xl border border-[color:var(--border)] bg-[color:var(--card)] p-0 shadow-2xl">
+        {% include "mobilizacao/partials/trip_form.html" with mode="edit" form_action="mobilizacao:trip_update" dialog_title="Editar viagem" trip=trip steps=trip.steps.all %}
+    </dialog>
+    <dialog id="trip-delete-{{ trip.id }}" class="w-[min(26rem,calc(100vw-2rem))] rounded-xl border border-[color:var(--border)] bg-[color:var(--card)] p-0 shadow-2xl">
+        <form method="post" action="{% url 'mobilizacao:trip_delete' trip.id %}" class="p-5">
+            {% csrf_token %}
+            <h2 class="text-lg font-semibold">Excluir viagem</h2>
+            <p class="mt-2 text-sm text-[color:var(--muted-foreground)]">Esta acao remove "{{ trip.title }}" e suas etapas.</p>
+            <div class="mt-5 flex justify-end gap-2">
+                <button type="button" class="rounded-md px-4 py-2 text-sm font-medium hover:bg-[color:var(--secondary)]" data-close-dialog>Voltar</button>
+                <button class="rounded-md bg-[color:var(--destructive)] px-4 py-2 text-sm font-semibold text-[color:var(--destructive-foreground)]">Excluir</button>
+            </div>
+        </form>
+    </dialog>
+{% endfor %}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'assets/js/mobilizacao.js' %}"></script>
+<script>
+    window.i9MobilizacaoInit("{{ active_tab|default:'mobilizacao' }}");
+</script>
+{% endblock %}
