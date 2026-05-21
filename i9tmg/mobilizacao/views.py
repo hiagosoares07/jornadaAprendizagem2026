@@ -44,7 +44,7 @@ def dashboard(request):
 
 
 def validate_trip(post_data):
-    required = ["title", "driver", "origin", "destination", "departure_date"]
+    required = ["title", "driver", "origin", "destination", "departure_date", "arrival_date"]
     missing = [field for field in required if not post_data.get(field, "").strip()]
     steps = [label for label in post_data.getlist("steps") if label.strip()]
     if missing:
@@ -98,12 +98,12 @@ def step_toggle(request, trip_id, step_id):
 def export_excel(request):
     headers = [
         "Titulo",
-        "Motorista",
-        "Veiculo",
+        "Funcionario",
         "Origem",
         "Destino",
-        "Partida",
-        "Etapas (X/Y)",
+        "Data de partida",
+        "Previsao de chegada",
+        "Etapas",
         "Progresso (%)",
         "Status",
         "Observacoes",
@@ -115,11 +115,11 @@ def export_excel(request):
         rows.append([
             trip.title,
             trip.driver,
-            trip.vehicle,
             trip.origin,
             trip.destination,
             trip.departure_date.strftime("%d/%m/%Y"),
-            f"{done}/{total}",
+            trip.arrival_date.strftime("%d/%m/%Y"),
+            ", ".join(step.label for step in trip.steps.all()),
             trip.progress_percent,
             STATUS_LABELS[trip.status],
             trip.notes or "",
@@ -150,16 +150,31 @@ def export_excel(request):
 
 
 def export_pdf(request):
-    headers = ["Titulo", "Motorista", "Rota", "Partida", "Progresso", "Status"]
+    headers = [
+        "Titulo",
+        "Funcionario",
+        "Origem",
+        "Destino",
+        "Data de partida",
+        "Previsao de chegada",
+        "Etapas",
+        "Progresso",
+        "Status",
+        "Observacoes",
+    ]
     rows = []
     for trip in Trip.objects.prefetch_related("steps").order_by("-created_at"):
         rows.append([
             trip.title,
             trip.driver,
-            f"{trip.origin} -> {trip.destination}",
+            trip.origin,
+            trip.destination,
             trip.departure_date.strftime("%d/%m/%Y"),
+            trip.arrival_date.strftime("%d/%m/%Y"),
+            ", ".join(step.label for step in trip.steps.all()),
             f"{trip.progress_percent}%",
             STATUS_LABELS[trip.status],
+            trip.notes or "",
         ])
 
     try:

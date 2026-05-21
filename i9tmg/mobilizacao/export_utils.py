@@ -63,12 +63,17 @@ def _pdf_text(value):
 def build_pdf(title, generated_at, headers, rows):
     commands = [
         "q",
-        "BT /F1 18 Tf 36 552 Td (i9 Mobilizacao - Relatorio de Viagens) Tj ET",
-        f"BT /F1 10 Tf 36 532 Td (Gerado em {_pdf_text(generated_at)}) Tj ET",
+        f"BT /F1 18 Tf 36 552 Td ({_pdf_text(title)}) Tj ET",
+        f"BT /F1 10 Tf 36 532 Td ({_pdf_text('Gerado em ' + generated_at)}) Tj ET",
         "0.118 0.251 0.686 rg 36 496 770 22 re f",
         "1 1 1 rg",
     ]
-    x_positions = [44, 178, 298, 492, 584, 674]
+    max_width = 760
+    margin_left = 44
+    col_count = min(len(headers), 10)
+    x_step = int((max_width - margin_left) / col_count)
+    x_positions = [margin_left + i * x_step for i in range(col_count)]
+
     for x, header in zip(x_positions, headers):
         commands.append(f"BT /F1 9 Tf {x} 504 Td ({_pdf_text(header)}) Tj ET")
 
