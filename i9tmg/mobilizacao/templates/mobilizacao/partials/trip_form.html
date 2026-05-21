@@ -33,14 +33,14 @@
                 <label class="block text-sm font-medium">Titulo
                     <input name="title" required value="{{ trip.title|default:'' }}" class="mt-1 w-full rounded-md border border-[color:var(--border)] px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[color:var(--primary)]">
                 </label>
-                <label class="block text-sm font-medium">Motorista
+                <label class="block text-sm font-medium">Funcionario
                     <input name="driver" required value="{{ trip.driver|default:'' }}" class="mt-1 w-full rounded-md border border-[color:var(--border)] px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[color:var(--primary)]">
                 </label>
-                <label class="block text-sm font-medium">Veiculo
-                    <input name="vehicle" value="{{ trip.vehicle|default:'' }}" class="mt-1 w-full rounded-md border border-[color:var(--border)] px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[color:var(--primary)]">
-                </label>
-                <label class="block text-sm font-medium">Partida
+                <label class="block text-sm font-medium">Data de partida
                     <input type="date" name="departure_date" required value="{{ trip.departure_date|date:'Y-m-d' }}" class="mt-1 w-full rounded-md border border-[color:var(--border)] px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[color:var(--primary)]">
+                </label>
+                <label class="block text-sm font-medium">Previsao de chegada
+                    <input type="date" name="arrival_date" required value="{{ trip.arrival_date|date:'Y-m-d' }}" class="mt-1 w-full rounded-md border border-[color:var(--border)] px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[color:var(--primary)]">
                 </label>
             </div>
         </section>
@@ -61,30 +61,46 @@
 
         <section class="wizard-step space-y-3" data-step="2">
             <div class="step-list space-y-2">
-                {% for step in steps %}
+                {% if steps %}
+                    {% for step in steps %}
+                        <div class="step-row flex items-center gap-2">
+                            <input type="hidden" name="step_ids" value="{% if mode == 'edit' %}{{ step.id }}{% endif %}">
+                            <input name="steps" value="{% if mode == 'edit' %}{{ step.label }}{% else %}{{ step }}{% endif %}" required class="w-full rounded-md border border-[color:var(--border)] px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[color:var(--primary)]">
+                            <button type="button" class="rounded-md px-3 py-2 text-sm text-[color:var(--destructive)] hover:bg-[color:var(--secondary)]" data-remove-step>Remover</button>
+                        </div>
+                    {% endfor %}
+                {% else %}
                     <div class="step-row flex items-center gap-2">
-                        <input type="hidden" name="step_ids" value="{% if mode == 'edit' %}{{ step.id }}{% endif %}">
-                        <input name="steps" value="{% if mode == 'edit' %}{{ step.label }}{% else %}{{ step }}{% endif %}" required class="w-full rounded-md border border-[color:var(--border)] px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[color:var(--primary)]">
+                        <input type="hidden" name="step_ids" value="">
+                        <input name="steps" required class="w-full rounded-md border border-[color:var(--border)] px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-[color:var(--primary)]">
                         <button type="button" class="rounded-md px-3 py-2 text-sm text-[color:var(--destructive)] hover:bg-[color:var(--secondary)]" data-remove-step>Remover</button>
                     </div>
-                {% endfor %}
+                {% endif %}
             </div>
             <button type="button" class="rounded-md bg-[color:var(--secondary)] px-3 py-2 text-sm font-medium text-[color:var(--secondary-foreground)]" data-add-step>Adicionar etapa</button>
         </section>
 
         <section class="wizard-step space-y-4" data-step="3">
-            <div class="grid gap-3 sm:grid-cols-2">
+            <div class="grid gap-3 sm:grid-cols-3">
                 <div class="rounded-md bg-[color:var(--secondary)] p-3">
                     <p class="text-xs text-[color:var(--muted-foreground)]">Titulo</p>
                     <p class="review-title font-medium">-</p>
                 </div>
                 <div class="rounded-md bg-[color:var(--secondary)] p-3">
-                    <p class="text-xs text-[color:var(--muted-foreground)]">Motorista</p>
+                    <p class="text-xs text-[color:var(--muted-foreground)]">Funcionario</p>
                     <p class="review-driver font-medium">-</p>
                 </div>
                 <div class="rounded-md bg-[color:var(--secondary)] p-3">
                     <p class="text-xs text-[color:var(--muted-foreground)]">Rota</p>
                     <p class="review-route font-medium">-</p>
+                </div>
+                <div class="rounded-md bg-[color:var(--secondary)] p-3">
+                    <p class="text-xs text-[color:var(--muted-foreground)]">Partida</p>
+                    <p class="review-departure font-medium">-</p>
+                </div>
+                <div class="rounded-md bg-[color:var(--secondary)] p-3">
+                    <p class="text-xs text-[color:var(--muted-foreground)]">Chegada</p>
+                    <p class="review-arrival font-medium">-</p>
                 </div>
                 <div class="rounded-md bg-[color:var(--secondary)] p-3">
                     <p class="text-xs text-[color:var(--muted-foreground)]">Etapas</p>

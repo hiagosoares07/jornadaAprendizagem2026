@@ -5,14 +5,7 @@ from django.utils import timezone
 from .models import AuditEntry, Trip, TripStep
 
 
-DEFAULT_STEPS = [
-    "Documentacao verificada",
-    "Veiculo inspecionado",
-    "Carga conferida",
-    "Motorista a caminho",
-    "Em transito",
-    "Entrega concluida",
-]
+DEFAULT_STEPS = []
 
 STATUS_LABELS = {
     "sem_etapas": "Sem etapas",
@@ -58,8 +51,7 @@ def get_stats(trips):
 
 
 def parse_steps(post_data):
-    labels = [label.strip() for label in post_data.getlist("steps") if label.strip()]
-    return labels or DEFAULT_STEPS
+    return [label.strip() for label in post_data.getlist("steps") if label.strip()]
 
 
 @transaction.atomic
@@ -67,10 +59,10 @@ def create_trip(post_data):
     trip = Trip.objects.create(
         title=post_data.get("title", "").strip(),
         driver=post_data.get("driver", "").strip(),
-        vehicle=post_data.get("vehicle", "").strip(),
         origin=post_data.get("origin", "").strip(),
         destination=post_data.get("destination", "").strip(),
         departure_date=post_data.get("departure_date"),
+        arrival_date=post_data.get("arrival_date"),
         notes=post_data.get("notes", "").strip(),
     )
     for order, label in enumerate(parse_steps(post_data)):
@@ -84,10 +76,10 @@ def update_trip(trip, post_data):
     old_title = trip.title
     trip.title = post_data.get("title", "").strip()
     trip.driver = post_data.get("driver", "").strip()
-    trip.vehicle = post_data.get("vehicle", "").strip()
     trip.origin = post_data.get("origin", "").strip()
     trip.destination = post_data.get("destination", "").strip()
     trip.departure_date = post_data.get("departure_date")
+    trip.arrival_date = post_data.get("arrival_date")
     trip.notes = post_data.get("notes", "").strip()
     trip.save()
 

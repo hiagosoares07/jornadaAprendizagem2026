@@ -50,12 +50,12 @@
 
         function validCurrentStep() {
             clearError();
-            if (step === 0 && (!field("title").value.trim() || !field("driver").value.trim())) {
-                showError("Preencha titulo e motorista para avancar.");
+            if (step === 0 && (!field("title").value.trim() || !field("driver").value.trim() || !field("departure_date").value.trim() || !field("arrival_date").value.trim())) {
+                showError("Preencha título e funcionário para avançar.");
                 return false;
             }
             if (step === 1 && (!field("origin").value.trim() || !field("destination").value.trim())) {
-                showError("Preencha origem e destino para avancar.");
+                showError("Preencha origem e destino para avançar.");
                 return false;
             }
             if (step === 2 && stepLabels().length === 0) {
@@ -69,6 +69,8 @@
             form.querySelector(".review-title").textContent = field("title").value || "-";
             form.querySelector(".review-driver").textContent = field("driver").value || "-";
             form.querySelector(".review-route").textContent = (field("origin").value || "-") + " -> " + (field("destination").value || "-");
+            form.querySelector(".review-departure").textContent = field("departure_date").value || "-";
+            form.querySelector(".review-arrival").textContent = field("arrival_date").value || "-";
             form.querySelector(".review-steps").textContent = stepLabels().length + " etapas";
         }
 
@@ -130,6 +132,14 @@
         document.querySelectorAll("[data-close-dialog]").forEach(function (button) {
             button.addEventListener("click", function () {
                 button.closest("dialog").close();
+            });
+        });
+        document.querySelectorAll("[data-toggle-steps]").forEach(function (button) {
+            button.addEventListener("click", function () {
+                var target = document.getElementById(button.dataset.toggleSteps);
+                if (!target) return;
+                var shown = !target.classList.toggle("hidden");
+                button.textContent = shown ? "Ocultar etapas" : "Exibir etapas";
             });
         });
         document.querySelectorAll(".trip-wizard").forEach(initWizard);
