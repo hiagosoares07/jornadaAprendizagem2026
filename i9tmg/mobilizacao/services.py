@@ -10,7 +10,7 @@ DEFAULT_STEPS = []
 STATUS_LABELS = {
     "sem_etapas": "Sem etapas",
     "em_andamento": "Em andamento",
-    "concluida": "Concluida",
+    "concluida": "Concluída",
 }
 
 
@@ -115,7 +115,7 @@ def toggle_step(trip_id, step_id):
     step.save(update_fields=["done", "completed_at"])
     audit(
         AuditEntry.ACTION_STEP_TOGGLE,
-        f'Etapa "{step.label}" {"concluida" if step.done else "reaberta"}',
+        f'Etapa "{step.label}" {"concluída" if step.done else "reaberta"}',
         step.trip,
     )
     return step
