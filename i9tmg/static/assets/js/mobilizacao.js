@@ -118,6 +118,60 @@
         render();
     }
 
+    function setStepState(form, done) {
+        var check = form.querySelector("[data-step-check]");
+        var label = form.querySelector("[data-step-label]");
+        if (!check || !label) return;
+        check.textContent = done ? "\u2713" : "";
+        check.classList.toggle("bg-[color:var(--success)]", done);
+        check.classList.toggle("text-white", done);
+        label.classList.toggle("text-[color:var(--muted-foreground)]", done);
+        label.classList.toggle("line-through", done);
+    }
+
+    function setTripProgress(card, data) {
+        if (!card || typeof data.progress_percent === "undefined") return;
+        var progress = data.progress_percent + "%";
+        var text = card.querySelector("[data-trip-progress-text]");
+        var bar = card.querySelector("[data-trip-progress-bar]");
+        var status = card.querySelector("[data-trip-status]");
+        if (text) text.textContent = progress;
+        if (bar) bar.style.width = progress;
+        if (status) {
+            status.textContent = "Concluida";
+            status.classList.toggle("hidden", data.status !== "concluida");
+        }
+    }
+
+    function initStepToggles() {
+        document.querySelectorAll("[data-step-toggle]").forEach(function (form) {
+            form.addEventListener("submit", function (event) {
+                event.preventDefault();
+                var button = form.querySelector("button[type='submit']");
+                if (button) button.disabled = true;
+
+                fetch(form.action, {
+                    method: "POST",
+                    body: new FormData(form),
+                    headers: {
+                        "X-Requested-With": "XMLHttpRequest",
+                    },
+                    credentials: "same-origin",
+                }).then(function (response) {
+                    if (!response.ok) throw new Error("step-toggle-failed");
+                    return response.json();
+                }).then(function (data) {
+                    setStepState(form, data.done);
+                    setTripProgress(form.closest("[data-trip-card]"), data);
+                }).catch(function () {
+                    form.submit();
+                }).finally(function () {
+                    if (button) button.disabled = false;
+                });
+            });
+        });
+    }
+
     window.i9MobilizacaoInit = function (initialTab) {
         document.querySelectorAll(".tab-button").forEach(function (button) {
             button.addEventListener("click", function () {
@@ -143,6 +197,7 @@
             });
         });
         document.querySelectorAll(".trip-wizard").forEach(initWizard);
+        initStepToggles();
         window.addEventListener("resize", function () {
             var current = new URL(window.location).searchParams.get("tab") || initialTab || "mobilizacao";
             setTab(current);

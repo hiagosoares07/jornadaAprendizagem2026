@@ -4,7 +4,7 @@ from pathlib import Path
 from xml.sax.saxutils import escape as xml_escape
 
 from django.contrib import messages
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -151,7 +151,15 @@ def trip_delete(request, trip_id):
 
 def step_toggle(request, trip_id, step_id):
     if request.method == "POST":
-        toggle_step(trip_id, step_id)
+        step = toggle_step(trip_id, step_id)
+        if request.headers.get("x-requested-with") == "XMLHttpRequest":
+            trip = step.trip
+            return JsonResponse({
+                "done": step.done,
+                "progress_percent": trip.progress_percent,
+                "status": trip.status,
+                "status_label": STATUS_LABELS[trip.status],
+            })
     return redirect(reverse("mobilizacao:dashboard") + "?tab=mobilizacao")
 
 
