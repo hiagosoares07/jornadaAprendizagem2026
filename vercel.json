@@ -3,12 +3,12 @@
   "buildCommand": "python i9tmg/manage.py collectstatic --noinput",
   "builds": [
     { "src": "api/index.py", "use": "@vercel/python" },
-    { "src": "staticfiles/**", "use": "@vercel/static" }
+    { "src": "i9tmg/staticfiles/**", "use": "@vercel/static" }
   ],
   "routes": [
     {
       "src": "/static/(.*)",
-      "dest": "/staticfiles/$1"
+      "dest": "/i9tmg/staticfiles/$1"
     },
     {
       "src": "/(.*)",

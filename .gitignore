@@ -173,9 +173,3 @@ cython_debug/
 
 # End of https://www.toptal.com/developers/gitignore/api/django
 
-
-# ==============
-# Custom ignores
-# ==============
-
-i9tmg/staticfiles/
