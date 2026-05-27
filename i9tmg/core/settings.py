@@ -16,7 +16,8 @@ from dotenv import load_dotenv
 
 # Load environment variables from .env file (development only)
 # In production (Vercel), environment variables are already set
-load_dotenv(override=False)
+# If .env doesn't exist, silently continue with system env vars or defaults
+load_dotenv(Path(__file__).resolve().parent.parent.parent / '.env', override=False)
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
